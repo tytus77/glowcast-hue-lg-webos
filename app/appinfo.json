@@ -1,0 +1,16 @@
+{
+  "id": "com.tytus77.glowcast",
+  "version": "1.2.0",
+  "vendor": "Tytus77",
+  "type": "web",
+  "main": "index.html",
+  "title": "GlowCast for Hue",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "appDescription": "Synchronizacja Philips Hue z obrazem na TV (działa w tle)",
+  "bgColor": "#101014",
+  "iconColor": "#12131f",
+  "disableBackHistoryAPI": true,
+  "requiredACG": [],
+  "requiredPermissions": ["time.query", "activity.operation"]
+}

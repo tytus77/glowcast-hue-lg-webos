@@ -1,0 +1,8 @@
+#!/bin/bash
+# Boot autostart for GlowCast for Hue (rooted webOS / webosbrew).
+# webosbrew runs scripts symlinked into /var/lib/webosbrew/init.d at startup.
+# This pokes our JS service, which — if the user had sync enabled — becomes
+# resident, subscribes to the TV power state, and resumes the stream once the
+# TV reports "Active". Same mechanism PicCap uses for its own autostart.
+luna-send -n 1 -f luna://com.tytus77.glowcast.service/boot '{}' &
+exit 0

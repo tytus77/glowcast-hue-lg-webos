@@ -1,0 +1,11 @@
+{
+  "id": "com.tytus77.glowcast.service",
+  "description": "GlowCast for Hue background sync service",
+  "services": [
+    {
+      "name": "com.tytus77.glowcast.service",
+      "description": "Captures the TV picture and streams colors to the Hue bridge",
+      "assets": ["src/service.js"]
+    }
+  ]
+}

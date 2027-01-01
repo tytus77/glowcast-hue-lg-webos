@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1920, initial-scale=1" />
+<title>GlowCast for Hue</title>
+<style>
+  :root { --bg:#101014; --card:#1b1b22; --fg:#f2f2f7; --mut:#9a9aa6; --acc:#7c5cff; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); overflow:hidden;
+         font-family:-apple-system,Segoe UI,Roboto,sans-serif; }
+  .wrap { max-width:1760px; margin:0 auto; padding:36px 80px; height:100%; }
+  .head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; }
+  h1 { font-size:34px; margin:0 0 2px; }
+  p.sub { color:var(--mut); margin:0; font-size:17px; }
+  .lang { display:flex; gap:8px; }
+  .lang button { padding:8px 16px; font-size:17px; background:#2a2a33; }
+  .lang button.on { background:var(--acc); color:#fff; }
+  .grid { display:flex; gap:24px; align-items:flex-start; }
+  .col { flex:1; min-width:0; }
+  .card { background:var(--card); border-radius:16px; padding:16px 20px; margin-bottom:16px; }
+  .step { color:var(--mut); font-size:13px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:12px;
+           padding:12px 20px; font-size:19px; cursor:pointer; }
+  button:focus, button:active { outline:4px solid #fff; background:#fff !important; color:#111 !important; }
+  button[disabled] { opacity:.4; }
+  .btn-sec { background:#3a3a44; }
+  select, .txt { font-size:18px; padding:10px; border-radius:10px; background:#000; color:#fff; border:1px solid #333; }
+  select { width:100%; }
+  select:focus, .txt:focus { outline:4px solid #fff; }
+  .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .status { font-size:17px; margin-top:6px; }
+  .ok { color:#49d17a; } .err { color:#ff6b6b; } .mut { color:var(--mut); }
+  .sliderRow { margin:10px 0 14px; }
+  .sliderRow label { display:block; font-size:17px; margin-bottom:4px; }
+  .sliderRow .ends { display:flex; justify-content:space-between; color:var(--mut); font-size:13px; }
+  input[type=range] { width:100%; height:40px; accent-color:var(--acc); }
+  input[type=range]:focus { outline:4px solid #fff; border-radius:8px; }
+  .val { color:var(--fg); font-weight:600; }
+  .toggle { display:inline-flex; align-items:center; gap:14px; cursor:pointer; font-size:19px; padding:6px 2px; }
+  .toggle input { position:absolute; opacity:0; width:0; height:0; }
+  .track { width:68px; height:36px; border-radius:20px; background:#444; position:relative; transition:background .15s; flex:0 0 auto; }
+  .knob { position:absolute; top:3px; left:3px; width:30px; height:30px; border-radius:50%; background:#fff; transition:left .15s; }
+  .toggle input:checked + .track { background:var(--acc); }
+  .toggle input:checked + .track .knob { left:35px; }
+  .toggle input:focus + .track { outline:4px solid #fff; }
+  .diag { font-size:15px; margin:3px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>GlowCast for Hue</h1>
+      <p class="sub" data-i18n="subtitle">Synchronizuj światła Philips Hue z obrazem na telewizorze.</p>
+    </div>
+    <div class="lang">
+      <button id="langPl" class="on">PL</button>
+      <button id="langEn">EN</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <div class="step" data-i18n="stepBridge">Mostek Hue</div>
+        <div id="pairStatus" class="status mut" data-i18n="pairPress">Naciśnij, aby sparować.</div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnPair" data-i18n="btnPair">Znajdź i sparuj mostek</button>
+        </div>
+        <div id="manualWrap" style="display:none; margin-top:12px">
+          <div class="status mut" style="font-size:14px" data-i18n="manualHint">Jeśli nie znaleziono, wpisz IP mostka (aplikacja Hue → Ustawienia → Mostek):</div>
+          <div class="row" style="margin-top:6px">
+            <input id="manualIp" class="txt" type="text" inputmode="decimal" placeholder="np. 192.168.1.50" data-i18n-ph="manualPlaceholder" style="flex:1" />
+            <button id="btnManual" class="btn-sec" data-i18n="btnManual">Sparuj</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step" data-i18n="stepArea">Strefa Entertainment</div>
+        <select id="selArea"><option data-i18n="areaDefault">— najpierw sparuj mostek —</option></select>
+      </div>
+
+      <div class="card">
+        <div class="step" data-i18n="stepSync">Synchronizacja</div>
+        <label class="toggle">
+          <input type="checkbox" id="autoChk" checked />
+          <span class="track"><span class="knob"></span></span>
+          <span data-i18n="autoLabel">Włączaj automatycznie z telewizorem</span>
+        </label>
+        <label class="toggle" style="margin-top:8px">
+          <input type="checkbox" id="darkChk" />
+          <span class="track"><span class="knob"></span></span>
+          <span data-i18n="darkLabel">Tylko gdy ciemno na dworze</span>
+        </label>
+        <div class="row" style="margin-top:8px">
+          <span class="mut" style="font-size:15px" data-i18n="cityLabel">Miasto:</span>
+          <select id="selCity" style="width:auto; min-width:220px"></select>
+        </div>
+        <div id="coordsWrap" class="row" style="display:none; margin-top:8px">
+          <input id="inLat" class="txt" type="text" inputmode="decimal" placeholder="lat (np. 52.23)" data-i18n-ph="latPlaceholder" style="width:160px" />
+          <input id="inLon" class="txt" type="text" inputmode="decimal" placeholder="lon (np. 21.01)" data-i18n-ph="lonPlaceholder" style="width:160px" />
+          <button id="btnCoords" class="btn-sec" data-i18n="btnCoords">Zapisz</button>
+        </div>
+        <div id="offsetRow" class="row" style="margin-top:8px">
+          <span class="mut" style="font-size:15px" data-i18n="offsetLabel">Korekta zmroku:</span>
+          <select id="selOffset" style="width:auto; min-width:200px"></select>
+        </div>
+        <div id="darkStatus" class="status mut" style="font-size:15px" data-i18n="outDash">Na dworze: —</div>
+        <div id="darkTimes" class="status mut" style="font-size:14px"></div>
+        <div class="row" style="margin-top:12px">
+          <button id="btnStart" disabled data-i18n="btnStart">Włącz synchronizację</button>
+          <button id="btnStop" class="btn-sec" disabled data-i18n="btnStop">Wyłącz</button>
+        </div>
+        <div id="runStatus" class="status mut" data-i18n="runOff">Wyłączona.</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="step" data-i18n="stepBright">Jasność i szybkość</div>
+        <div class="sliderRow">
+          <label><span data-i18n="brightLabel">Jasność świateł</span>: <span id="valBright" class="val">100%</span></label>
+          <input id="rngBright" type="range" min="0" max="100" step="5" value="100" />
+          <div class="ends"><span data-i18n="endDark">ciemno</span><span data-i18n="endLight">jasno</span></div>
+        </div>
+        <div class="sliderRow">
+          <label><span data-i18n="speedLabel">Szybkość zmian</span>: <span id="valSpeed" class="val">30%</span></label>
+          <input id="rngSpeed" type="range" min="5" max="100" step="5" value="30" />
+          <div class="ends"><span data-i18n="endSmooth">płynnie</span><span data-i18n="endInstant">błyskawicznie</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step" data-i18n="stepAuto">Automatyka</div>
+        <div id="dgElev" class="diag mut">—</div>
+        <div id="dgBoot" class="diag mut">—</div>
+        <div id="dgPower" class="diag mut">—</div>
+        <div id="dgErr" class="diag mut"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="btnDiag" class="btn-sec" data-i18n="btnDiagShow">Pokaż diagnostykę</button>
+        </div>
+      </div>
+
+      <div id="diagPanel" class="card" style="display:none">
+        <div class="step" data-i18n="stepDiag">Diagnostyka</div>
+        <div id="stDtls" class="diag mut">DTLS: —</div>
+        <div id="stCap" class="diag mut">—</div>
+        <div id="stFrames" class="diag mut">—</div>
+        <div id="stColor" class="diag mut">—</div>
+        <div class="row" style="margin-top:12px">
+          <button id="btnTest" class="btn-sec" disabled data-i18n="testBtn">Test kolorów (bez przechwytywania)</button>
+        </div>
+        <div class="status mut" style="font-size:14px" data-i18n="diagHint">Jeśli lampy zmieniają kolory, DTLS działa — problem jest w przechwytywaniu.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

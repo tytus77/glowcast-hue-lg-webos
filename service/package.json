@@ -1,0 +1,12 @@
+{
+  "name": "com.tytus77.glowcast.service",
+  "version": "1.2.0",
+  "description": "GlowCast for Hue — background service: capture -> zones -> Hue Entertainment stream",
+  "main": "src/service.js",
+  "scripts": {
+    "test": "node test/entertainment.test.js && node test/zones.test.js && node test/config.test.js && node test/sun.test.js",
+    "dev": "node src/main.js"
+  },
+  "comment": "webos-service is provided by the webOS TV system at runtime (not on npm), so it is not bundled. No other npm dependencies.",
+  "dependencies": {}
+}
